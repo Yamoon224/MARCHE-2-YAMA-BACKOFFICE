@@ -86,7 +86,7 @@ export function pageWindow(total: number, size: number | "all", page: number): P
   return { start, end: Math.min(total, start + size), page: current, pages };
 }
 
-/** « 21–40 / 135 » ; « 0 / 0 » pour un tableau vide. */
+/** « 21-40 / 135 » ; « 0 / 0 » pour un tableau vide. */
 export function rangeLabel(window: PageWindow, total: number): string {
-  return total === 0 ? "0 / 0" : `${window.start + 1}–${window.end} / ${total}`;
+  return total === 0 ? "0 / 0" : `${window.start + 1}-${window.end} / ${total}`;
 }

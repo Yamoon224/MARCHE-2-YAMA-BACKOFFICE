@@ -211,7 +211,7 @@ export function ProductsAdmin({ products, categories, query, trashed, category, 
           <span className="text-black/70">Page {page} / {lastPage}</span>
           {page < lastPage ? <Link href={href(page + 1)} className={small}>Suivant</Link> : <span className={`${small} opacity-40`}>Suivant</span>}
         </span>
-        <span className="text-black/70" aria-live="polite">{total === 0 ? "0" : `${(page - 1) * perPage + 1}–${(page - 1) * perPage + products.length}`} / {total}</span>
+        <span className="text-black/70" aria-live="polite">{total === 0 ? "0" : `${(page - 1) * perPage + 1}-${(page - 1) * perPage + products.length}`} / {total}</span>
       </nav>
 
       {dialog?.kind === "purge" && <PurgeModal total={total} onClose={() => setDialog(null)} />}

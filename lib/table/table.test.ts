@@ -54,7 +54,7 @@ describe("pageWindow", () => {
   it("« Tous » et tableau vide tiennent sur une page", () => {
     expect(pageWindow(135, "all", 3)).toEqual({ start: 0, end: 135, page: 1, pages: 1 });
     expect(rangeLabel(pageWindow(0, 20, 1), 0)).toBe("0 / 0");
-    expect(rangeLabel(pageWindow(135, 20, 2), 135)).toBe("21–40 / 135");
+    expect(rangeLabel(pageWindow(135, 20, 2), 135)).toBe("21-40 / 135");
   });
 });
 
