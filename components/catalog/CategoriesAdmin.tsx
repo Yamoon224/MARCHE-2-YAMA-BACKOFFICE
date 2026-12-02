@@ -8,9 +8,15 @@ import { danger, Feedback, field, ImageField, int, optional, primary, Pager, Sec
 
 type Category = components["schemas"]["Category"];
 
-function CategoryFields({ c }: { c?: Category }) {
+function CategoryFields({ c, parents }: { c?: Category; parents: Category[] }) {
   return (
     <>
+      <label className="text-sm font-medium">Rayon parent
+        <select name="parent" defaultValue={c?.parent_id ?? ""} className={field}>
+          <option value="">Aucun (grand rayon)</option>
+          {parents.filter((p) => p.id !== c?.id).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+        </select>
+      </label>
       <label className="text-sm font-medium">Nom<input name="name" required placeholder="Ex. Fruits et légumes" defaultValue={c?.name} className={field} /></label>
       <label className="text-sm font-medium">Identifiant d&apos;URL<input name="slug" required defaultValue={c?.slug} pattern="[a-z0-9]+(-[a-z0-9]+)*" placeholder="Ex. fruits-legumes" className={field} /></label>
       <label className="text-sm font-medium">Icône (emoji)<input name="icon" placeholder="Ex. 🥬" maxLength={16} defaultValue={c?.icon ?? ""} className={field} /></label>
@@ -27,6 +33,7 @@ function CategoryFields({ c }: { c?: Category }) {
 const body = (data: FormData) => ({
   name: str(data, "name"),
   slug: str(data, "slug"),
+  parent_id: data.get("parent") ? Number(data.get("parent")) : null,
   icon: optional(data, "icon"),
   image_url: optional(data, "image"),
   position: Number.isNaN(int(data, "position")) ? 0 : int(data, "position"),
@@ -39,6 +46,7 @@ const body = (data: FormData) => ({
 export function CategoriesAdmin({ categories }: { categories: Category[] }) {
   const { run, busy, message } = useAction();
   const paged = usePaged(categories);
+  const parents = categories.filter((c) => c.parent_id == null);
   // Rayon dont on vient d'envoyer le formulaire : le résultat s'affiche sous son bouton, pas tout en haut de la page.
   const [lastId, setLastId] = useState<number | "new" | null>(null);
 
@@ -74,7 +82,7 @@ export function CategoriesAdmin({ categories }: { categories: Category[] }) {
                 <span aria-hidden="true">{c.icon ?? "🛒"}</span> {c.name} {!c.is_active && <span className="ml-2 rounded-full bg-black/10 px-2 text-xs">Masqué</span>}
               </summary>
               <form onSubmit={(e) => update(c, e)} className="grid gap-3 border-t border-black/10 p-3 sm:grid-cols-2">
-                <CategoryFields c={c} />
+                <CategoryFields c={c} parents={parents} />
                 <div className="flex gap-2 sm:col-span-2">
                   <Btn type="submit" disabled={busy} className={primary}>Enregistrer</Btn>
                   <Btn type="button" disabled={busy} onClick={() => remove(c)} className={danger}>Supprimer</Btn>
@@ -88,7 +96,7 @@ export function CategoriesAdmin({ categories }: { categories: Category[] }) {
       <Pager {...paged} />
       <Section title="Nouveau rayon">
         <form onSubmit={create} className="grid gap-3 sm:grid-cols-2">
-          <CategoryFields />
+          <CategoryFields parents={parents} />
           <div className="sm:col-span-2"><Btn type="submit" disabled={busy} className={primary}>Créer le rayon</Btn></div>
           {lastId === "new" && <div className="sm:col-span-2"><Feedback message={message} /></div>}
         </form>

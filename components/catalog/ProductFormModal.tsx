@@ -27,6 +27,17 @@ type Props = {
 const ghost = "rounded-lg border border-black/20 bg-white px-2 py-1 text-xs font-medium hover:bg-black/5 disabled:opacity-40";
 
 /** Ajout / modification d'un produit, galerie comprise. En création, les images partent juste après l'enregistrement du produit. */
+/** Rayons suivis de leurs sous-catégories (« Rayon › Sous-catégorie »), pour que chacune soit identifiable et choisissable. */
+function categoryOptions(categories: Category[]) {
+  const ids = new Set(categories.map((c) => c.id));
+  const top = categories.filter((c) => c.parent_id == null || !ids.has(c.parent_id));
+
+  return top.flatMap((parent) => [
+    { value: String(parent.id), label: parent.name },
+    ...categories.filter((c) => c.parent_id === parent.id).map((c) => ({ value: String(c.id), label: `${parent.name} › ${c.name}` })),
+  ]);
+}
+
 export function ProductFormModal({ product: initial, categories, onClose }: Props) {
   const router = useRouter();
   const [product, setProduct] = useState<Product | null>(initial);
@@ -184,7 +195,7 @@ export function ProductFormModal({ product: initial, categories, onClose }: Prop
             <input name="slug" defaultValue={product?.slug ?? ""} placeholder={editing ? undefined : "Généré depuis le nom"} className={field} />
           </label>
           <label className="text-sm font-medium">Rayon
-            <SearchSelect name="category" required defaultValue={String(product?.category_id ?? categories[0]?.id ?? "")} placeholder="Choisir un rayon…" aria-label="Rayon" className="mt-1" options={categories.map((c) => ({ value: String(c.id), label: c.name }))} />
+            <SearchSelect name="category" required defaultValue={String(product?.category_id ?? categories[0]?.id ?? "")} placeholder="Choisir un rayon…" aria-label="Rayon" className="mt-1" options={categoryOptions(categories)} />
           </label>
           {!editing && (
             <label className="text-sm font-medium">Vendu

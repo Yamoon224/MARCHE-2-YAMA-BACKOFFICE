@@ -1657,6 +1657,8 @@ export interface components {
         CategoryInput: {
             name: string;
             slug: string;
+            /** @description Rayon parent ; null pour un grand rayon */
+            parent_id?: number | null;
             icon?: string | null;
             image_url?: string | null;
             position?: number;
@@ -1763,6 +1765,8 @@ export interface components {
             id: number;
             name: string;
             slug: string;
+            /** @description Rayon parent ; null pour un grand rayon */
+            parent_id?: number | null;
             icon?: string | null;
             image_url?: string | null;
             position?: number;
