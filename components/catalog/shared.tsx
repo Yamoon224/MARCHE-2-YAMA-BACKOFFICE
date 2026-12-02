@@ -111,3 +111,29 @@ export function amount(data: FormData, key: string): number | null {
   const text = str(data, key);
   return text === "" ? null : (parseEuros(text) ?? Number.NaN);
 }
+export const PAGE_SIZE = 10;
+
+/** Découpe une liste en pages de `PAGE_SIZE` éléments ; la page courante reste valide si la liste raccourcit. */
+export function usePaged<T>(items: T[]) {
+  const [requested, setPage] = useState(1);
+  const lastPage = Math.max(1, Math.ceil(items.length / PAGE_SIZE));
+  const page = Math.min(requested, lastPage);
+
+  return { page, lastPage, setPage, total: items.length, visible: items.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE) };
+}
+
+export function Pager({ page, lastPage, total, setPage }: { page: number; lastPage: number; total: number; setPage: (page: number) => void }) {
+  if (total <= PAGE_SIZE) return null;
+  const small = "rounded-lg border border-black/20 bg-white px-3 py-1.5 text-xs font-medium hover:bg-black/5 disabled:opacity-40";
+
+  return (
+    <nav aria-label="Pagination" className="flex flex-wrap items-center justify-between gap-3 text-sm">
+      <span className="text-black/70" aria-live="polite">{(page - 1) * PAGE_SIZE + 1}–{Math.min(page * PAGE_SIZE, total)} / {total}</span>
+      <span className="flex items-center gap-2">
+        <Btn type="button" disabled={page <= 1} onClick={() => setPage(page - 1)} className={small}>Précédent</Btn>
+        <span className="text-black/70">Page {page} / {lastPage}</span>
+        <Btn type="button" disabled={page >= lastPage} onClick={() => setPage(page + 1)} className={small}>Suivant</Btn>
+      </span>
+    </nav>
+  );
+}

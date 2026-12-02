@@ -4,7 +4,7 @@ import { Btn } from "@/components/Btn";
 import { useState, type FormEvent } from "react";
 import { browserApi } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
-import { danger, Feedback, field, ImageField, int, optional, primary, Section, str, useAction } from "./shared";
+import { danger, Feedback, field, ImageField, int, optional, primary, Pager, Section, str, useAction, usePaged } from "./shared";
 
 type Category = components["schemas"]["Category"];
 
@@ -38,6 +38,7 @@ const body = (data: FormData) => ({
 
 export function CategoriesAdmin({ categories }: { categories: Category[] }) {
   const { run, busy, message } = useAction();
+  const paged = usePaged(categories);
   // Rayon dont on vient d'envoyer le formulaire : le résultat s'affiche sous son bouton, pas tout en haut de la page.
   const [lastId, setLastId] = useState<number | "new" | null>(null);
 
@@ -66,7 +67,7 @@ export function CategoriesAdmin({ categories }: { categories: Category[] }) {
   return (
     <div className="space-y-4">
       <ul className="space-y-2">
-        {categories.map((c) => (
+        {paged.visible.map((c) => (
           <li key={c.id} className="rounded-xl border border-black/10 bg-white">
             <details>
               <summary className="cursor-pointer p-3 text-sm font-medium">
@@ -84,6 +85,7 @@ export function CategoriesAdmin({ categories }: { categories: Category[] }) {
           </li>
         ))}
       </ul>
+      <Pager {...paged} />
       <Section title="Nouveau rayon">
         <form onSubmit={create} className="grid gap-3 sm:grid-cols-2">
           <CategoryFields />

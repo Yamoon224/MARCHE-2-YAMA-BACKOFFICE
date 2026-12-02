@@ -6,7 +6,7 @@ import { useState, type FormEvent } from "react";
 import { browserApi } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
 import { formatMoney } from "@/lib/format";
-import { danger, Feedback, field, ImageField, int, optional, primary, Section, str, useAction } from "./shared";
+import { danger, Feedback, field, ImageField, int, optional, primary, Pager, Section, str, useAction, usePaged } from "./shared";
 
 type Recipe = components["schemas"]["Recipe"];
 type Product = components["schemas"]["Product"];
@@ -89,12 +89,13 @@ function RecipeForm({ recipe, products, busy, submitLabel, onSubmit, onDelete }:
 
 export function RecipesAdmin({ recipes, products }: { recipes: Recipe[]; products: Product[] }) {
   const { run, busy, message } = useAction();
+  const paged = usePaged(recipes);
 
   return (
     <div className="space-y-4">
       <Feedback message={message} />
       <ul className="space-y-2">
-        {recipes.map((r) => (
+        {paged.visible.map((r) => (
           <li key={r.id} className="rounded-xl border border-black/10 bg-white">
             <details>
               <summary className="flex cursor-pointer flex-wrap justify-between gap-2 p-3 text-sm">
@@ -112,6 +113,7 @@ export function RecipesAdmin({ recipes, products }: { recipes: Recipe[]; product
           </li>
         ))}
       </ul>
+      <Pager {...paged} />
       <Section title="Nouvelle recette">
         <RecipeForm
           products={products} busy={busy} submitLabel="Créer la recette"
