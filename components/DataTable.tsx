@@ -223,9 +223,11 @@ export function DataTable({
         </label>
 
         <nav aria-label="Pagination du tableau" className="flex items-center gap-2">
+          <Btn type="button" className={button} aria-label="Première page" disabled={window.page <= 1} onClick={() => setPage(1)}>«</Btn>
           <Btn type="button" className={button} disabled={window.page <= 1} onClick={() => setPage(window.page - 1)}>Précédent</Btn>
           <span className="text-black/70">Page {window.page} / {window.pages}</span>
           <Btn type="button" className={button} disabled={window.page >= window.pages} onClick={() => setPage(window.page + 1)}>Suivant</Btn>
+          <Btn type="button" className={button} aria-label="Dernière page" disabled={window.page >= window.pages} onClick={() => setPage(window.pages)}>»</Btn>
         </nav>
 
         <p className="text-black/70" aria-live="polite">{rangeLabel(window, ordered.length)}{ordered.length !== rows.length && ` (sur ${rows.length})`}</p>

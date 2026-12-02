@@ -207,9 +207,11 @@ export function ProductsAdmin({ products, categories, query, trashed, category, 
           par page
         </label>
         <span className="flex items-center gap-2">
+          {page > 1 ? <Link href={href(1)} aria-label="Première page" className={small}>«</Link> : <span aria-hidden="true" className={`${small} opacity-40`}>«</span>}
           {page > 1 ? <Link href={href(page - 1)} className={small}>Précédent</Link> : <span className={`${small} opacity-40`}>Précédent</span>}
           <span className="text-black/70">Page {page} / {lastPage}</span>
           {page < lastPage ? <Link href={href(page + 1)} className={small}>Suivant</Link> : <span className={`${small} opacity-40`}>Suivant</span>}
+          {page < lastPage ? <Link href={href(lastPage)} aria-label="Dernière page" className={small}>»</Link> : <span aria-hidden="true" className={`${small} opacity-40`}>»</span>}
         </span>
         <span className="text-black/70" aria-live="polite">{total === 0 ? "0" : `${(page - 1) * perPage + 1}-${(page - 1) * perPage + products.length}`} / {total}</span>
       </nav>

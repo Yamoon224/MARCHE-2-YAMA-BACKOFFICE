@@ -34,9 +34,11 @@ export function Pager({ path, params, meta }: { path: string; params: Record<str
 
   return (
     <nav aria-label="Pagination" className="mt-4 flex items-center justify-center gap-3 text-sm">
+      {page > 1 ? <Link href={href(1)} aria-label="Première page" className={link}>«</Link> : <span aria-hidden="true" className={`${link} opacity-40`}>«</span>}
       {page > 1 ? <Link href={href(page - 1)} className={link}>Précédent</Link> : <span className={`${link} opacity-40`}>Précédent</span>}
       <span>Page {page} / {last}{meta?.total !== undefined ? ` · ${meta.total} au total` : ""}</span>
       {page < last ? <Link href={href(page + 1)} className={link}>Suivant</Link> : <span className={`${link} opacity-40`}>Suivant</span>}
+      {page < last ? <Link href={href(last)} aria-label="Dernière page" className={link}>»</Link> : <span aria-hidden="true" className={`${link} opacity-40`}>»</span>}
     </nav>
   );
 }

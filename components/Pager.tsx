@@ -38,9 +38,11 @@ export function Pager({ total, size, sizes, window, onSize, onPage }: Props) {
       </label>
 
       <nav aria-label="Pagination" className="flex items-center gap-2">
+        <Btn type="button" className={button} aria-label="Première page" disabled={window.page <= 1} onClick={() => onPage(1)}>«</Btn>
         <Btn type="button" className={button} disabled={window.page <= 1} onClick={() => onPage(window.page - 1)}>Précédent</Btn>
         <span className="text-black/70">Page {window.page} / {window.pages}</span>
         <Btn type="button" className={button} disabled={window.page >= window.pages} onClick={() => onPage(window.page + 1)}>Suivant</Btn>
+        <Btn type="button" className={button} aria-label="Dernière page" disabled={window.page >= window.pages} onClick={() => onPage(window.pages)}>»</Btn>
       </nav>
 
       <p className="text-black/70" aria-live="polite">{rangeLabel(window, total)}</p>

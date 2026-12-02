@@ -130,9 +130,11 @@ export function Pager({ page, lastPage, total, setPage }: { page: number; lastPa
     <nav aria-label="Pagination" className="flex flex-wrap items-center justify-between gap-3 text-sm">
       <span className="text-black/70" aria-live="polite">{(page - 1) * PAGE_SIZE + 1}-{Math.min(page * PAGE_SIZE, total)} / {total}</span>
       <span className="flex items-center gap-2">
+        <Btn type="button" aria-label="Première page" disabled={page <= 1} onClick={() => setPage(1)} className={small}>«</Btn>
         <Btn type="button" disabled={page <= 1} onClick={() => setPage(page - 1)} className={small}>Précédent</Btn>
         <span className="text-black/70">Page {page} / {lastPage}</span>
         <Btn type="button" disabled={page >= lastPage} onClick={() => setPage(page + 1)} className={small}>Suivant</Btn>
+        <Btn type="button" aria-label="Dernière page" disabled={page >= lastPage} onClick={() => setPage(lastPage)} className={small}>»</Btn>
       </span>
     </nav>
   );

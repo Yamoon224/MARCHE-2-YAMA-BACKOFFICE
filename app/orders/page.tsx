@@ -85,10 +85,16 @@ async function OrderTable({ searchParams }: { searchParams: SearchParams }) {
       )}
 
       {meta && meta.last_page > 1 && (
-        <nav aria-label="Pagination" className="mt-4 flex items-center justify-between text-sm">
-          {meta.current_page > 1 ? <Link href={href(status, meta.current_page - 1)} className="text-brand-green underline">← Précédent</Link> : <span />}
+        <nav aria-label="Pagination" className="mt-4 flex flex-wrap items-center justify-between gap-3 text-sm">
+          <span className="flex items-center gap-3">
+            {meta.current_page > 1 ? <Link href={href(status, 1)} className="text-brand-green underline">« Première</Link> : <span />}
+            {meta.current_page > 1 ? <Link href={href(status, meta.current_page - 1)} className="text-brand-green underline">← Précédent</Link> : <span />}
+          </span>
           <span className="text-black/60">Page {meta.current_page} sur {meta.last_page} - {meta.total} commande{meta.total > 1 ? "s" : ""}</span>
-          {meta.current_page < meta.last_page ? <Link href={href(status, meta.current_page + 1)} className="text-brand-green underline">Suivant →</Link> : <span />}
+          <span className="flex items-center gap-3">
+            {meta.current_page < meta.last_page ? <Link href={href(status, meta.current_page + 1)} className="text-brand-green underline">Suivant →</Link> : <span />}
+            {meta.current_page < meta.last_page ? <Link href={href(status, meta.last_page)} className="text-brand-green underline">Dernière »</Link> : <span />}
+          </span>
         </nav>
       )}
     </>
