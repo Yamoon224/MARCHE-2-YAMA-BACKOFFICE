@@ -406,6 +406,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/products/{slug}/related": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Produits associés (même rayon), pour « Souvent achetés ensemble » */
+        get: operations["2c68f328ea17f328ee600e7c38c17acc"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/recipes": {
         parameters: {
             query?: never;
@@ -1695,6 +1712,8 @@ export interface components {
             category_id?: number;
             name?: string;
             slug?: string;
+            variant_group?: string | null;
+            variant_label?: string | null;
             description?: string | null;
             image_url?: string | null;
             price_minor?: number;
@@ -1783,6 +1802,12 @@ export interface components {
             name: string;
             slug: string;
             description?: string | null;
+            /** @description Clé commune aux formats du même article */
+            variant_group?: string | null;
+            /** @description Nom du format, ex. Gros 500g pour 2 personnes */
+            variant_label?: string | null;
+            /** @description Formats disponibles (fiche produit uniquement), cette fiche comprise */
+            variants?: components["schemas"]["ProductVariant"][];
             /** @enum {string} */
             sale_unit: "piece" | "kg" | "l";
             is_weight_variable?: boolean;
@@ -1805,6 +1830,12 @@ export interface components {
             is_active?: boolean;
             /** @description Date de suppression douce (null : produit en ligne) */
             deleted_at?: string | null;
+        };
+        ProductVariant: {
+            slug: string;
+            label: string;
+            price_minor: number;
+            sale_unit: string;
         };
         ProductImage: {
             id: number;
@@ -3395,6 +3426,35 @@ export interface operations {
                     "application/json": {
                         data?: components["schemas"]["Product"];
                     };
+                };
+            };
+            /** @description Introuvable */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    "2c68f328ea17f328ee600e7c38c17acc": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Quelques produits associés */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductPage"];
                 };
             };
             /** @description Introuvable */

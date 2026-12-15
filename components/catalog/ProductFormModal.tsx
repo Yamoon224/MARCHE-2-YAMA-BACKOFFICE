@@ -115,6 +115,8 @@ export function ProductFormModal({ product: initial, categories, onClose }: Prop
       category_id: Number(str(data, "category")),
       name: str(data, "name"),
       description: optional(data, "description"),
+      variant_group: slugify(str(data, "variant_group")) || null,
+      variant_label: optional(data, "variant_label"),
       price_minor: price,
       compare_at_price_minor: compare,
       is_featured: data.get("featured") === "on",
@@ -207,7 +209,17 @@ export function ProductFormModal({ product: initial, categories, onClose }: Prop
           {!editing && (
             <label className="text-sm font-medium">TVA (%)<input name="vat" inputMode="decimal" placeholder="Ex. 5,5" defaultValue="5,5" className={field} /></label>
           )}
-          <label className="text-sm font-medium sm:col-span-2">Description<textarea name="description" rows={3} defaultValue={product?.description ?? ""} placeholder="Description visible sur la fiche produit" className={field} /></label>
+          <label className="text-sm font-medium sm:col-span-2">Description<textarea name="description" rows={6} defaultValue={product?.description ?? ""} placeholder="Description visible sur la fiche produit (laissez une ligne vide entre deux paragraphes)" className={field} /></label>
+          <fieldset className="grid gap-3 rounded-lg border border-black/10 p-3 sm:col-span-2 sm:grid-cols-2">
+            <legend className="px-1 text-sm font-medium">Formats (optionnel)</legend>
+            <label className="text-sm font-medium">Groupe de formats
+              <input name="variant_group" defaultValue={product?.variant_group ?? ""} placeholder="Ex. placali-precuit" maxLength={120} className={field} />
+              <span className="mt-1 block text-xs font-normal text-black/60">Les produits ayant le même groupe sont proposés ensemble sur la fiche (« Choisissez votre format »). Chaque format garde son propre SKU, prix et stock.</span>
+            </label>
+            <label className="text-sm font-medium">Nom du format
+              <input name="variant_label" defaultValue={product?.variant_label ?? ""} placeholder="Ex. Gros 500g pour 2 personnes" maxLength={120} className={field} />
+            </label>
+          </fieldset>
           <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="featured" defaultChecked={product?.is_featured ?? false} /> Mettre en avant (best seller)</label>
           <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="active" defaultChecked={product?.is_active ?? true} /> Visible sur la vitrine</label>
           <label className="flex items-center gap-2 text-sm sm:col-span-2"><input type="checkbox" name="track_stock" defaultChecked={product?.track_stock ?? false} /> Gérer le stock de ce produit (décoché : commande possible sans stock)</label>
