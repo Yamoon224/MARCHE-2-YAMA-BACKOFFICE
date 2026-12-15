@@ -16,6 +16,7 @@ import { ProductFormModal, type Product } from "./ProductFormModal";
 import { danger, Feedback, field, primary, useAction } from "./shared";
 
 type Category = components["schemas"]["Category"];
+type Country = components["schemas"]["Country"];
 
 type Dialog =
   | { kind: "create" }
@@ -26,7 +27,7 @@ type Dialog =
   | { kind: "delete"; product: Product }
   | null;
 
-type Props = { products: Product[]; categories: Category[]; query: string; trashed: TrashedFilter; category: string; page: number; lastPage: number; total: number; perPage: number; canPurge: boolean };
+type Props = { products: Product[]; categories: Category[]; countries: Country[]; query: string; trashed: TrashedFilter; category: string; page: number; lastPage: number; total: number; perPage: number; canPurge: boolean };
 
 const STATE_CLASS: Record<ProductState, string> = {
   online: "bg-brand-green/10 text-brand-green",
@@ -52,7 +53,7 @@ function Cover({ product, className }: { product: Product; className: string }) 
   );
 }
 
-export function ProductsAdmin({ products, categories, query, trashed, category, page, lastPage, total, perPage, canPurge }: Props) {
+export function ProductsAdmin({ products, categories, countries, query, trashed, category, page, lastPage, total, perPage, canPurge }: Props) {
   const router = useRouter();
   const [tab, setTab] = useState<"grid" | "list">("grid");
   const [dialog, setDialog] = useState<Dialog>(null);
@@ -218,8 +219,8 @@ export function ProductsAdmin({ products, categories, query, trashed, category, 
 
       {dialog?.kind === "purge" && <PurgeModal total={total} onClose={() => setDialog(null)} />}
       {dialog?.kind === "import" && <ProductImportModal onClose={() => setDialog(null)} />}
-      {dialog?.kind === "create" && <ProductFormModal product={null} categories={categories} onClose={() => setDialog(null)} />}
-      {dialog?.kind === "edit" && <ProductFormModal product={dialog.product} categories={categories} onClose={() => setDialog(null)} />}
+      {dialog?.kind === "create" && <ProductFormModal product={null} categories={categories} countries={countries} onClose={() => setDialog(null)} />}
+      {dialog?.kind === "edit" && <ProductFormModal product={dialog.product} categories={categories} countries={countries} onClose={() => setDialog(null)} />}
 
       {dialog?.kind === "details" && (
         <ProductDetails

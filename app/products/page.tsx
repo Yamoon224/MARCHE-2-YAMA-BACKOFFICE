@@ -37,16 +37,17 @@ async function Content({ searchParams }: { searchParams: SearchParams }) {
     return <p role="alert" className="rounded-lg bg-brand-red/10 p-3 text-sm text-brand-red">Votre rôle ne permet pas de gérer les produits.</p>;
   }
 
-  const [products, categories] = await Promise.all([
+  const [products, categories, countries] = await Promise.all([
     staff.api
       .GET("/api/v1/catalog/products", { params: { query: { q: q || undefined, trashed: trashed || undefined, category_id: category ? Number(category) : undefined, per_page: perPage, page } } })
       .catch(() => null),
     staff.api.GET("/api/v1/catalog/categories").catch(() => null),
+    staff.api.GET("/api/v1/catalog/countries").catch(() => null),
   ]);
 
   const list = products?.data?.data ?? [];
 
   return products?.data && categories?.data
-    ? <ProductsAdmin products={list} categories={categories.data.data ?? []} query={q} trashed={trashed} category={category} page={products.data.meta?.current_page ?? page} lastPage={products.data.meta?.last_page ?? 1} total={products.data.meta?.total ?? list.length} perPage={perPage} canPurge={staff.user.role === "admin"} />
+    ? <ProductsAdmin products={list} categories={categories.data.data ?? []} countries={countries?.data?.data ?? []} query={q} trashed={trashed} category={category} page={products.data.meta?.current_page ?? page} lastPage={products.data.meta?.last_page ?? 1} total={products.data.meta?.total ?? list.length} perPage={perPage} canPurge={staff.user.role === "admin"} />
     : <p role="alert" className="rounded-lg bg-brand-red/10 p-3 text-sm text-brand-red">Chargement impossible. Réessayez.</p>;
 }

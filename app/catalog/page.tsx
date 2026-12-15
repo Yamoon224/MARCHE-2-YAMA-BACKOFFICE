@@ -1,15 +1,17 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { CategoriesAdmin } from "@/components/catalog/CategoriesAdmin";
+import { CountriesAdmin } from "@/components/catalog/CountriesAdmin";
 import { RecipesAdmin } from "@/components/catalog/RecipesAdmin";
 import { requireStaff } from "@/lib/server/staff";
 
-export const metadata = { title: "Rayons et recettes - Backoffice Marché de Yama" };
+export const metadata = { title: "Rayons, pays et recettes - Backoffice Marché de Yama" };
 
 type SearchParams = Promise<{ section?: string | string[] }>;
 
 const SECTIONS = [
   { value: "rayons", label: "Rayons" },
+  { value: "pays", label: "Pays" },
   { value: "recettes", label: "Recettes" },
 ] as const;
 
@@ -67,6 +69,11 @@ async function Section({ section, api }: { section: (typeof SECTIONS)[number]["v
       api.GET("/api/v1/catalog/products", { params: { query: { per_page: 200 } } }).catch(() => null),
     ]);
     return recipes?.data && products?.data ? <div className="max-w-5xl"><RecipesAdmin recipes={recipes.data.data ?? []} products={products.data.data} /></div> : failed;
+  }
+
+  if (section === "pays") {
+    const countries = await api.GET("/api/v1/catalog/countries").catch(() => null);
+    return countries?.data ? <div className="max-w-5xl"><CountriesAdmin countries={countries.data.data ?? []} /></div> : failed;
   }
 
   const r = await api.GET("/api/v1/catalog/categories").catch(() => null);

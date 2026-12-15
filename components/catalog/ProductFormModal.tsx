@@ -14,6 +14,7 @@ import { amount, field, optional, primary, str } from "./shared";
 
 export type Product = components["schemas"]["Product"];
 type Category = components["schemas"]["Category"];
+type Country = components["schemas"]["Country"];
 type ProductWrite = components["schemas"]["ProductUpdate"];
 type Pending = { file: File; preview: string };
 
@@ -21,6 +22,7 @@ type Props = {
   /** `null` : création. */
   product: Product | null;
   categories: Category[];
+  countries: Country[];
   onClose: () => void;
 };
 
@@ -38,7 +40,7 @@ function categoryOptions(categories: Category[]) {
   ]);
 }
 
-export function ProductFormModal({ product: initial, categories, onClose }: Props) {
+export function ProductFormModal({ product: initial, categories, countries, onClose }: Props) {
   const router = useRouter();
   const [product, setProduct] = useState<Product | null>(initial);
   const [pending, setPending] = useState<Pending[]>([]);
@@ -115,6 +117,7 @@ export function ProductFormModal({ product: initial, categories, onClose }: Prop
       category_id: Number(str(data, "category")),
       name: str(data, "name"),
       description: optional(data, "description"),
+      country_id: data.get("country") ? Number(data.get("country")) : null,
       variant_group: slugify(str(data, "variant_group")) || null,
       variant_label: optional(data, "variant_label"),
       price_minor: price,
@@ -198,6 +201,9 @@ export function ProductFormModal({ product: initial, categories, onClose }: Prop
           </label>
           <label className="text-sm font-medium">Rayon
             <SearchSelect name="category" required defaultValue={String(product?.category_id ?? categories[0]?.id ?? "")} placeholder="Choisir un rayon…" aria-label="Rayon" className="mt-1" options={categoryOptions(categories)} />
+          </label>
+          <label className="text-sm font-medium">Pays d'origine ou de spécialité
+            <SearchSelect name="country" defaultValue={String(product?.country_id ?? "")} emptyLabel="Aucun pays" aria-label="Pays" className="mt-1" options={countries.map((c) => ({ value: String(c.id), label: c.name }))} />
           </label>
           {!editing && (
             <label className="text-sm font-medium">Vendu

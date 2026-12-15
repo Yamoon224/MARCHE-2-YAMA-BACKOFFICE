@@ -127,6 +127,42 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/catalog/countries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Tous les pays (actifs ou non) */
+        get: operations["d479dd7ea622b9dfa71434a180c5acc9"];
+        put?: never;
+        /** Créer un pays */
+        post: operations["49b5d260393b7c692eb4ed009b3054b3"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/catalog/countries/{country}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Modifier un pays */
+        put: operations["b8060a3fd7439ef6761ff73e337f89bb"];
+        post?: never;
+        /** Supprimer un pays (les produits restent, sans pays) */
+        delete: operations["9baa739802223213e05bc60b43d8a90d"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/catalog/media": {
         parameters: {
             query?: never;
@@ -363,6 +399,23 @@ export interface paths {
         };
         /** Rayons actifs, dans l'ordre d'affichage */
         get: operations["0713536d5da2be7b76f7fe74f43c9494"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/countries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Pays actifs ayant au moins un produit en vente (spécialités par pays) */
+        get: operations["56cd7066f21f2a4eb8fc40fa348db926"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1712,6 +1765,7 @@ export interface components {
             category_id?: number;
             name?: string;
             slug?: string;
+            country_id?: number | null;
             variant_group?: string | null;
             variant_label?: string | null;
             description?: string | null;
@@ -1794,6 +1848,30 @@ export interface components {
             home_title?: string | null;
             home_subtitle?: string | null;
         };
+        Country: {
+            id: number;
+            slug: string;
+            name: string;
+            flag_url?: string | null;
+            /** @description Accroche courte (ex. Akwaba !) */
+            eyebrow?: string | null;
+            title?: string | null;
+            subtitle?: string | null;
+            position?: number;
+            is_active?: boolean;
+            /** @description Produits en vente de ce pays */
+            products_count?: number;
+        };
+        CountryInput: {
+            slug: string;
+            name: string;
+            flag_url?: string | null;
+            eyebrow?: string | null;
+            title?: string | null;
+            subtitle?: string | null;
+            position?: number;
+            is_active?: boolean;
+        };
         Product: {
             id: number;
             category_id?: number;
@@ -1802,6 +1880,8 @@ export interface components {
             name: string;
             slug: string;
             description?: string | null;
+            /** @description Pays d'origine ou de spécialité */
+            country_id?: number | null;
             /** @description Clé commune aux formats du même article */
             variant_group?: string | null;
             /** @description Nom du format, ex. Gros 500g pour 2 personnes */
@@ -2702,6 +2782,116 @@ export interface operations {
             };
         };
     };
+    d479dd7ea622b9dfa71434a180c5acc9: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Pays */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["Country"][];
+                    };
+                };
+            };
+        };
+    };
+    "49b5d260393b7c692eb4ed009b3054b3": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CountryInput"];
+            };
+        };
+        responses: {
+            /** @description Pays créé */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["Country"];
+                    };
+                };
+            };
+            /** @description Validation */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    b8060a3fd7439ef6761ff73e337f89bb: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                country: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CountryInput"];
+            };
+        };
+        responses: {
+            /** @description Pays modifié */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["Country"];
+                    };
+                };
+            };
+            /** @description Validation */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    "9baa739802223213e05bc60b43d8a90d": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                country: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Supprimé */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     "3e9512426240b787fbb69e96d2e77988": {
         parameters: {
             query?: never;
@@ -3336,6 +3526,28 @@ export interface operations {
             };
         };
     };
+    "56cd7066f21f2a4eb8fc40fa348db926": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Pays */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["Country"][];
+                    };
+                };
+            };
+        };
+    };
     c4407243169fe500d167d36047b01cda: {
         parameters: {
             query?: {
@@ -3350,6 +3562,8 @@ export interface operations {
                 page?: number;
                 /** @description 1 à 50 (20 par défaut) */
                 per_page?: number;
+                /** @description Slug du pays (spécialités par pays) */
+                country?: string;
                 /** @description Recherche par nom */
                 q?: string;
             };
