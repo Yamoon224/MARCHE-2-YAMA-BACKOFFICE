@@ -493,6 +493,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/recipes/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Fiche d'une recette active (ingrédients, étapes, conseil, vidéo) */
+        get: operations["9437cc59e649aee876be6872b8a9fb08"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orders/{orderId}/claims": {
         parameters: {
             query?: never;
@@ -1754,11 +1771,22 @@ export interface components {
             image_url?: string | null;
             position?: number;
             is_active?: boolean;
+            is_popular?: boolean;
+            country_id?: number | null;
+            summary?: string | null;
+            /** @enum {string} */
+            difficulty?: "facile" | "moyen" | "difficile";
+            duration_minutes?: number | null;
+            servings?: number;
+            video_url?: string | null;
+            tip?: string | null;
+            steps?: components["schemas"]["RecipeStep"][] | null;
             /** @description Ingrédients : remplace la liste existante si fournie */
             items?: {
                 product_id: number;
                 /** @description Unité de base : pièces, grammes ou millilitres */
                 quantity: number;
+                is_optional?: boolean;
             }[];
         };
         ProductUpdate: {
@@ -1940,6 +1968,15 @@ export interface components {
             unit_price_minor: number;
             /** @description Unité de base : pièces, grammes ou millilitres */
             quantity: number;
+            product_slug?: string;
+            image_url?: string | null;
+            /** @description Ingrédient facultatif (décoché par défaut sur la fiche) */
+            is_optional?: boolean;
+        };
+        RecipeStep: {
+            title: string;
+            text: string;
+            minutes?: number | null;
         };
         Recipe: {
             id: number;
@@ -1949,6 +1986,25 @@ export interface components {
             image_url?: string | null;
             position?: number;
             is_active?: boolean;
+            /** @description Recette mise en avant (populaire) */
+            is_popular?: boolean;
+            country_id?: number | null;
+            country?: {
+                slug?: string;
+                name?: string;
+                flag_url?: string | null;
+            } | null;
+            summary?: string | null;
+            /** @enum {string} */
+            difficulty?: "facile" | "moyen" | "difficile";
+            /** @description Préparation et cuisson */
+            duration_minutes?: number | null;
+            /** @description Nombre de personnes pour lequel les quantités sont données */
+            servings?: number;
+            video_url?: string | null;
+            /** @description Conseil */
+            tip?: string | null;
+            steps?: components["schemas"]["RecipeStep"][];
             /** @description Prix indicatif de tous les ingrédients */
             total_minor: number;
             items: components["schemas"]["RecipeItem"][];
@@ -3699,6 +3755,37 @@ export interface operations {
                         data?: components["schemas"]["Recipe"][];
                     };
                 };
+            };
+        };
+    };
+    "9437cc59e649aee876be6872b8a9fb08": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Recette */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["Recipe"];
+                    };
+                };
+            };
+            /** @description Recette introuvable */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

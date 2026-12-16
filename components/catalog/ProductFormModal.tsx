@@ -202,8 +202,18 @@ export function ProductFormModal({ product: initial, categories, countries, onCl
           <label className="text-sm font-medium">Rayon
             <SearchSelect name="category" required defaultValue={String(product?.category_id ?? categories[0]?.id ?? "")} placeholder="Choisir un rayon…" aria-label="Rayon" className="mt-1" options={categoryOptions(categories)} />
           </label>
-          <label className="text-sm font-medium">Pays d'origine ou de spécialité
-            <SearchSelect name="country" defaultValue={String(product?.country_id ?? "")} emptyLabel="Aucun pays" aria-label="Pays" className="mt-1" options={countries.map((c) => ({ value: String(c.id), label: c.name }))} />
+          <label className="text-sm font-medium">Pays d&apos;origine ou de spécialité
+            {/* Un nouveau produit sans pays est rattaché à la Côte d'Ivoire par le serveur : on l'affiche d'emblée. */}
+            <SearchSelect
+              name="country"
+              defaultValue={String(product ? (product.country_id ?? "") : (countries.find((c) => c.slug === "cote-d-ivoire")?.id ?? ""))}
+              emptyLabel={editing ? "Aucun pays" : undefined}
+              placeholder="Choisir un pays…"
+              aria-label="Pays"
+              className="mt-1"
+              options={countries.map((c) => ({ value: String(c.id), label: c.name }))}
+            />
+            {countries.length === 0 && <span className="mt-1 block text-xs font-normal text-black/60">Aucun pays disponible : créez-les dans Catalogue, section Pays.</span>}
           </label>
           {!editing && (
             <label className="text-sm font-medium">Vendu

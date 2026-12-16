@@ -64,11 +64,14 @@ async function Section({ section, api }: { section: (typeof SECTIONS)[number]["v
   const failed = <p role="alert" className="rounded-lg bg-brand-red/10 p-3 text-sm text-brand-red">Chargement impossible. Réessayez.</p>;
 
   if (section === "recettes") {
-    const [recipes, products] = await Promise.all([
+    const [recipes, products, countries] = await Promise.all([
       api.GET("/api/v1/catalog/recipes").catch(() => null),
       api.GET("/api/v1/catalog/products", { params: { query: { per_page: 200 } } }).catch(() => null),
+      api.GET("/api/v1/catalog/countries").catch(() => null),
     ]);
-    return recipes?.data && products?.data ? <div className="max-w-5xl"><RecipesAdmin recipes={recipes.data.data ?? []} products={products.data.data} /></div> : failed;
+    return recipes?.data && products?.data && countries?.data
+      ? <div className="max-w-5xl"><RecipesAdmin recipes={recipes.data.data ?? []} products={products.data.data} countries={countries.data.data ?? []} /></div>
+      : failed;
   }
 
   if (section === "pays") {
