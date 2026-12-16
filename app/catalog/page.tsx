@@ -66,11 +66,11 @@ async function Section({ section, api }: { section: (typeof SECTIONS)[number]["v
   if (section === "recettes") {
     const [recipes, products, countries] = await Promise.all([
       api.GET("/api/v1/catalog/recipes").catch(() => null),
-      api.GET("/api/v1/catalog/products", { params: { query: { per_page: 200 } } }).catch(() => null),
+      allProducts(api).catch(() => null),
       api.GET("/api/v1/catalog/countries").catch(() => null),
     ]);
-    return recipes?.data && products?.data && countries?.data
-      ? <div className="max-w-5xl"><RecipesAdmin recipes={recipes.data.data ?? []} products={products.data.data} countries={countries.data.data ?? []} /></div>
+    return recipes?.data && products && countries?.data
+      ? <div className="max-w-5xl"><RecipesAdmin recipes={recipes.data.data ?? []} products={products} countries={countries.data.data ?? []} /></div>
       : failed;
   }
 
@@ -84,3 +84,19 @@ async function Section({ section, api }: { section: (typeof SECTIONS)[number]["v
 }
 
 type StaffApi = Extract<Awaited<ReturnType<typeof requireStaff>>, { status: "ok" }>["api"];
+
+/** Tous les produits, page après page (l'API en donne 200 au plus) : chacun doit pouvoir devenir un ingrédient. */
+async function allProducts(api: StaffApi) {
+  const page = (number: number) => api.GET("/api/v1/catalog/products", { params: { query: { per_page: 200, page: number } } });
+  const first = (await page(1)).data;
+  if (!first) return null;
+
+  const products = [...first.data];
+  for (let number = 2; number <= (first.meta?.last_page ?? 1); number++) {
+    const next = (await page(number)).data;
+    if (!next) return null;
+    products.push(...next.data);
+  }
+
+  return products;
+}

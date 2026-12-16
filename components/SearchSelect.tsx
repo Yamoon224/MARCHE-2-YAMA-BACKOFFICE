@@ -44,7 +44,8 @@ export function SearchSelect({ name, id, options, value, defaultValue = "", onCh
   const list = useRef<HTMLUListElement>(null);
 
   const all = useMemo<SelectOption[]>(() => (emptyLabel !== undefined ? [{ value: "", label: emptyLabel }, ...options] : [...options]), [options, emptyLabel]);
-  const shown = useMemo(() => filterOptions(all, query).slice(0, MAX_LIST), [all, query]);
+  const matches = useMemo(() => filterOptions(all, query), [all, query]);
+  const shown = useMemo(() => matches.slice(0, MAX_LIST), [matches]);
   const currentLabel = labelOf(all, current);
 
   // Place la liste sous le champ (ou au-dessus s'il manque de la place), en position fixe pour ne pas être rognée par une modale.
@@ -169,6 +170,9 @@ export function SearchSelect({ name, id, options, value, defaultValue = "", onCh
                 {option.hint && <span className="ml-2 text-xs text-black/50">{option.hint}</span>}
               </li>
             ))
+          )}
+          {matches.length > shown.length && (
+            <li role="presentation" className="px-4 py-2 text-xs text-black/50">{matches.length - shown.length} autres : tapez pour les trouver.</li>
           )}
         </ul>
       )}
