@@ -9,8 +9,10 @@ import { Modal } from "@/components/Modal";
 import { browserApi } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
 import { moveItem, pickImages, slugify } from "@/lib/catalog/products";
-import { centsToInput, extractApiError } from "@/lib/format";
-import { amount, field, optional, primary, str } from "./shared";
+import { extractApiError } from "@/lib/format";
+import { companionIdentity, companionUnits, findCompanion, FORMAT_LABEL } from "@/lib/catalog/companion";
+import { defaultPriceUnit, formatPrice, parsePrice, priceUnitsFor, type PriceUnit, type SaleUnit } from "@/lib/catalog/price-unit";
+import { field, optional, primary, str } from "./shared";
 
 export type Product = components["schemas"]["Product"];
 type Category = components["schemas"]["Category"];
@@ -48,12 +50,74 @@ export function ProductFormModal({ product: initial, categories, countries, onCl
   const [error, setError] = useState<string | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const previews = useRef<string[]>([]);
+  const [saleUnit, setSaleUnit] = useState<SaleUnit>(initial?.sale_unit ?? "piece");
+  const [priceUnit, setPriceUnit] = useState<PriceUnit>(defaultPriceUnit(initial?.sale_unit ?? "piece"));
+  const [priceText, setPriceText] = useState(initial ? formatPrice(initial.price_minor, defaultPriceUnit(initial.sale_unit)) : "");
+  const [compareText, setCompareText] = useState(initial?.compare_at_price_minor ? formatPrice(initial.compare_at_price_minor, defaultPriceUnit(initial.sale_unit)) : "");
+
+  // Second mode de vente (ex. à la pièce en plus du kilo) : un produit « compagnon » du même groupe de formats.
+  const [companion, setCompanion] = useState<Product | null>(null);
+  const [companionOn, setCompanionOn] = useState(false);
+  const [companionUnit, setCompanionUnit] = useState<SaleUnit>(companionUnits(initial?.sale_unit ?? "piece")[0]);
+  const [companionPriceUnit, setCompanionPriceUnit] = useState<PriceUnit>(defaultPriceUnit(companionUnits(initial?.sale_unit ?? "piece")[0]));
+  const [companionPrice, setCompanionPrice] = useState("");
+
+  // En modification : retrouve le compagnon existant (même nom, même groupe, autre mode de vente).
+  useEffect(() => {
+    if (!initial?.variant_group) return;
+    let cancelled = false;
+
+    void browserApi()
+      .GET("/api/v1/catalog/products", { params: { query: { q: initial.name, per_page: 50 } } })
+      .then(({ data }) => {
+        const found = findCompanion(data?.data ?? [], initial);
+        if (cancelled || !found) return;
+        const unit = defaultPriceUnit(found.sale_unit);
+        setCompanion(found);
+        setCompanionOn(true);
+        setCompanionUnit(found.sale_unit);
+        setCompanionPriceUnit(unit);
+        setCompanionPrice(formatPrice(found.price_minor, unit));
+      })
+      .catch(() => undefined);
+
+    return () => {
+      cancelled = true;
+    };
+  }, [initial]);
 
   // Libère les aperçus (URL d'objets) à la fermeture.
   useEffect(() => () => previews.current.forEach((url) => URL.revokeObjectURL(url)), []);
 
   const images = [...(product?.images ?? [])].sort((a, b) => a.position - b.position);
   const editing = product !== null;
+
+  /** Change l'unité de saisie des prix en conservant leur valeur (ex. 20 €/kg devient 0,0200 €/g). */
+  function switchPriceUnit(next: PriceUnit) {
+    const convert = (text: string) => {
+      const cents = parsePrice(text, priceUnit);
+      return cents === null ? text : formatPrice(cents, next);
+    };
+    setPriceText(convert(priceText));
+    setCompareText(convert(compareText));
+    setPriceUnit(next);
+  }
+
+  /** Change le mode de vente : le prix saisi est gardé tel quel et s'applique à la nouvelle unité. */
+  function switchSaleUnit(next: SaleUnit) {
+    const unit = defaultPriceUnit(next);
+    const price = parsePrice(priceText, priceUnit);
+    const compare = parsePrice(compareText, priceUnit);
+    setSaleUnit(next);
+    if (companionUnit === next) {
+      const other = companionUnits(next)[0];
+      setCompanionUnit(other);
+      setCompanionPriceUnit(defaultPriceUnit(other));
+    }
+    setPriceUnit(unit);
+    if (price !== null) setPriceText(formatPrice(price, unit));
+    if (compare !== null) setCompareText(formatPrice(compare, unit));
+  }
 
   /** Appel d'API sur la galerie : met à jour le produit affiché avec la réponse. */
   async function gallery(action: () => Promise<{ data?: { data?: Product }; error?: unknown }>) {
@@ -105,27 +169,76 @@ export function ProductFormModal({ product: initial, categories, countries, onCl
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
-    const price = amount(data, "price");
-    const compare = amount(data, "compare");
+    const price = parsePrice(priceText, priceUnit);
+    const compare = compareText.trim() === "" ? null : parsePrice(compareText, priceUnit);
 
     if (str(data, "name") === "") return setError("Le nom du produit est obligatoire.");
-    if (price === null || Number.isNaN(price) || Number.isNaN(compare)) {
-      return setError("Les prix doivent être des montants en euros (ex. 12,50).");
+    if (price === null || (compare === null && compareText.trim() !== "")) {
+      return setError(priceUnit === "g" || priceUnit === "ml" ? "Les prix doivent être des montants en euros, 4 décimales au plus (ex. 0,0199)." : "Les prix doivent être des montants en euros (ex. 12,50).");
     }
+
+    const companionCents = companionOn ? parsePrice(companionPrice, companionPriceUnit) : null;
+    if (companionOn && (companionCents === null || companionCents <= 0)) {
+      return setError(`Indiquez le prix ${FORMAT_LABEL[companionUnit].toLowerCase()} (montant en euros supérieur à 0).`);
+    }
+
+    // Les deux modes de vente partagent un groupe de formats : on en crée un si le produit n'en a pas.
+    const group = slugify(str(data, "variant_group")) || (companionOn ? slugify(optional(data, "slug") ?? product?.slug ?? str(data, "name")) : null);
 
     const common = {
       category_id: Number(str(data, "category")),
       name: str(data, "name"),
       description: optional(data, "description"),
       country_id: data.get("country") ? Number(data.get("country")) : null,
-      variant_group: slugify(str(data, "variant_group")) || null,
-      variant_label: optional(data, "variant_label"),
+      variant_group: group || null,
+      variant_label: optional(data, "variant_label") ?? (companionOn ? FORMAT_LABEL[saleUnit] : null),
       price_minor: price,
       compare_at_price_minor: compare,
       is_featured: data.get("featured") === "on",
       track_stock: data.get("track_stock") === "on",
       is_active: data.get("active") === "on",
     };
+
+    let companionId: number | null = companion?.id ?? null;
+
+    /** Crée, met à jour ou retire le produit vendu dans l'autre mode, à partir du produit principal enregistré. */
+    async function syncCompanion(main: Product): Promise<string | null> {
+      const api = browserApi();
+
+      if (!companionOn) {
+        if (!companion) return null;
+        const { error: failure } = await api.DELETE("/api/v1/catalog/products/{product}", { params: { path: { product: companion.id } } });
+        if (failure) return extractApiError(failure);
+        setCompanion(null);
+        return null;
+      }
+
+      const shared = {
+        category_id: main.category_id,
+        name: main.name,
+        description: main.description ?? null,
+        country_id: main.country_id ?? null,
+        variant_group: main.variant_group ?? group,
+        variant_label: FORMAT_LABEL[companionUnit],
+        sale_unit: companionUnit,
+        price_minor: companionCents as number,
+        compare_at_price_minor: null,
+        is_featured: main.is_featured,
+        is_active: main.is_active,
+        track_stock: main.track_stock,
+        perishable: main.perishable,
+        vat_rate_bp: main.vat_rate_bp,
+        is_weight_variable: companionUnit !== "piece",
+      };
+
+      const { data: saved, error: failure } = companion
+        ? await api.PUT("/api/v1/catalog/products/{product}", { params: { path: { product: companion.id } }, body: shared as unknown as ProductWrite })
+        : await api.POST("/api/v1/catalog/products", { body: { ...shared, ...companionIdentity(main, companionUnit) } as unknown as ProductWrite });
+      if (failure || !saved?.data) return extractApiError(failure);
+      setCompanion(saved.data);
+      companionId = saved.data.id;
+      return null;
+    }
 
     setBusy(true);
     setError(null);
@@ -134,10 +247,13 @@ export function ProductFormModal({ product: initial, categories, countries, onCl
       if (product) {
         const { data: saved, error: failure } = await browserApi().PUT("/api/v1/catalog/products/{product}", {
           params: { path: { product: product.id } },
-          body: { ...common, slug: optional(data, "slug") ?? undefined, sale_unit: str(data, "sale_unit") as "piece" | "kg" | "l" },
+          body: { ...common, slug: optional(data, "slug") ?? undefined, sale_unit: saleUnit },
         });
         if (failure || !saved?.data) return setError(extractApiError(failure));
+
+        const problem = await syncCompanion(saved.data);
         router.refresh();
+        if (problem) return setError(`Produit enregistré, mais l'autre mode de vente a échoué : ${problem}`);
         return onClose();
       }
 
@@ -146,7 +262,7 @@ export function ProductFormModal({ product: initial, categories, countries, onCl
         ...common,
         sku: str(data, "sku"),
         slug: optional(data, "slug") ?? slugify(str(data, "name")),
-        sale_unit: str(data, "sale_unit"),
+        sale_unit: saleUnit,
         is_weight_variable: data.get("weight") === "on",
         perishable: data.get("perishable") === "on",
         vat_rate_bp: Number.isFinite(vat) ? Math.round(vat * 100) : 0,
@@ -155,15 +271,24 @@ export function ProductFormModal({ product: initial, categories, countries, onCl
       const { data: created, error: failure } = await browserApi().POST("/api/v1/catalog/products", { body });
       if (failure || !created?.data) return setError(extractApiError(failure));
 
+      const problem = companionOn ? await syncCompanion(created.data) : null;
       router.refresh();
+      if (problem) {
+        // Le produit existe : on passe en modification, un nouvel enregistrement recréera l'autre mode de vente.
+        setProduct(created.data);
+        return setError(`Produit créé, mais l'autre mode de vente a échoué : ${problem}`);
+      }
       if (pending.length === 0) return onClose();
 
-      const sent = await upload(created.data.id, pending.map((p) => p.file));
-      if (sent.error || !sent.data?.data) {
+      // Les images sont envoyées aussi au produit vendu dans l'autre mode, pour que sa fiche ne soit pas vide.
+      const files = pending.map((p) => p.file);
+      const sent = await upload(created.data.id, files);
+      const sentCompanion = sent.error || companionId === null ? null : await upload(companionId, files);
+      if (sent.error || !sent.data?.data || sentCompanion?.error) {
         // Le produit existe : on passe en modification pour que les images puissent être renvoyées.
         setProduct(created.data);
         setPending([]);
-        return setError(`Produit créé, mais l'envoi des images a échoué : ${extractApiError(sent.error, "réessayez depuis la galerie.")}`);
+        return setError(`Produit créé, mais l'envoi des images a échoué : ${extractApiError(sent.error ?? sentCompanion?.error, "réessayez depuis la galerie.")}`);
       }
       router.refresh();
       onClose();
@@ -216,15 +341,54 @@ export function ProductFormModal({ product: initial, categories, countries, onCl
             {countries.length === 0 && <span className="mt-1 block text-xs font-normal text-black/60">Aucun pays disponible : créez-les dans Catalogue, section Pays.</span>}
           </label>
           <label className="text-sm font-medium">Vendu
-            <SearchSelect name="sale_unit" defaultValue={product?.sale_unit ?? "piece"} aria-label="Mode de vente" className="mt-1" options={[{ value: "piece", label: "À la pièce" }, { value: "kg", label: "Au kilo" }, { value: "l", label: "Au litre" }]} />
+            <SearchSelect name="sale_unit" value={saleUnit} onChange={(v) => switchSaleUnit(v as SaleUnit)} aria-label="Mode de vente" className="mt-1" options={[{ value: "piece", label: "À la pièce" }, { value: "kg", label: "Au kilo" }, { value: "l", label: "Au litre" }]} />
             {editing && <span className="mt-1 block text-xs font-normal text-black/60">Le prix est celui d&apos;une unité de vente : pensez à le corriger si vous changez de mode (ex. prix au kilo vs prix à la pièce).</span>}
           </label>
-          <label className="text-sm font-medium">Prix (€)<input name="price" inputMode="decimal" defaultValue={product ? centsToInput(product.price_minor) : ""} required placeholder="Ex. 12,50" className={field} /></label>
-          <label className="text-sm font-medium">Ancien prix barré (promotion)<input name="compare" inputMode="decimal" defaultValue={product?.compare_at_price_minor ? centsToInput(product.compare_at_price_minor) : ""} placeholder="Vide = pas de promo" className={field} /></label>
+          <div className="text-sm font-medium">Prix de vente
+            <div className="mt-1 flex gap-2">
+              <input name="price" aria-label="Prix" inputMode="decimal" value={priceText} onChange={(e) => setPriceText(e.target.value)} required placeholder={priceUnit === "g" || priceUnit === "ml" ? "Ex. 0,0199" : "Ex. 12,50"} className={`${field} !mt-0 min-w-0 flex-1`} />
+              <SearchSelect aria-label="Unité du prix" value={priceUnit} onChange={(v) => switchPriceUnit(v as PriceUnit)} options={priceUnitsFor(saleUnit)} className="w-44 shrink-0" />
+            </div>
+            {(priceUnit === "g" || priceUnit === "ml") && (
+              <span className="mt-1 block text-xs font-normal text-black/60">
+                Enregistré à {formatPrice(parsePrice(priceText, priceUnit) ?? 0, saleUnit === "kg" ? "kg" : "l")} € le {saleUnit === "kg" ? "kilo" : "litre"} (prix affiché sur la vitrine).
+              </span>
+            )}
+          </div>
+          <label className="text-sm font-medium">Ancien prix barré (promotion), même unité<input name="compare" inputMode="decimal" value={compareText} onChange={(e) => setCompareText(e.target.value)} placeholder="Vide = pas de promo" className={field} /></label>
           {!editing && (
             <label className="text-sm font-medium">TVA (%)<input name="vat" inputMode="decimal" placeholder="Ex. 5,5" defaultValue="5,5" className={field} /></label>
           )}
           <label className="text-sm font-medium sm:col-span-2">Description<textarea name="description" rows={6} defaultValue={product?.description ?? ""} placeholder="Description visible sur la fiche produit (laissez une ligne vide entre deux paragraphes)" className={field} /></label>
+          <fieldset className="grid gap-3 rounded-lg border border-black/10 p-3 sm:col-span-2">
+            <legend className="px-1 text-sm font-medium">Autre mode de vente (optionnel)</legend>
+            <label className="flex items-center gap-2 text-sm">
+              <input type="checkbox" checked={companionOn} onChange={(e) => setCompanionOn(e.target.checked)} /> Vendre aussi ce produit en {companionUnits(saleUnit).map((u) => FORMAT_LABEL[u].toLowerCase()).join(" ou ")}
+            </label>
+            {companionOn && (
+              <div className="grid gap-3 sm:grid-cols-2">
+                <label className="text-sm font-medium">Vendu
+                  <SearchSelect
+                    aria-label="Autre mode de vente"
+                    className="mt-1"
+                    value={companionUnit}
+                    onChange={(v) => { setCompanionUnit(v as SaleUnit); setCompanionPriceUnit(defaultPriceUnit(v as SaleUnit)); }}
+                    options={companionUnits(saleUnit).map((u) => ({ value: u, label: FORMAT_LABEL[u] }))}
+                  />
+                </label>
+                <div className="text-sm font-medium">Prix (€)
+                  <div className="mt-1 flex gap-2">
+                    <input aria-label="Prix de l'autre mode de vente" inputMode="decimal" value={companionPrice} onChange={(e) => setCompanionPrice(e.target.value)} placeholder="Ex. 2,49" className={`${field} !mt-0 min-w-0 flex-1`} />
+                    <SearchSelect aria-label="Unité du prix de l'autre mode" value={companionPriceUnit} onChange={(v) => setCompanionPriceUnit(v as PriceUnit)} options={priceUnitsFor(companionUnit)} className="w-44 shrink-0" />
+                  </div>
+                </div>
+                <p className="text-xs font-normal text-black/60 sm:col-span-2">
+                  {companion ? "Ce second mode est un produit lié (même fiche « Choisissez votre format ») : sa référence est " + companion.sku + "." : "Un second produit lié est créé automatiquement (référence dérivée de celle-ci). "}
+                  Il a son propre stock. Décocher la case le supprime (restaurable).
+                </p>
+              </div>
+            )}
+          </fieldset>
           <fieldset className="grid gap-3 rounded-lg border border-black/10 p-3 sm:col-span-2 sm:grid-cols-2">
             <legend className="px-1 text-sm font-medium">Formats (optionnel)</legend>
             <label className="text-sm font-medium">Groupe de formats
