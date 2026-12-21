@@ -134,7 +134,7 @@ export function ProductFormModal({ product: initial, categories, countries, onCl
       if (product) {
         const { data: saved, error: failure } = await browserApi().PUT("/api/v1/catalog/products/{product}", {
           params: { path: { product: product.id } },
-          body: { ...common, slug: optional(data, "slug") ?? undefined },
+          body: { ...common, slug: optional(data, "slug") ?? undefined, sale_unit: str(data, "sale_unit") as "piece" | "kg" | "l" },
         });
         if (failure || !saved?.data) return setError(extractApiError(failure));
         router.refresh();
@@ -215,11 +215,10 @@ export function ProductFormModal({ product: initial, categories, countries, onCl
             />
             {countries.length === 0 && <span className="mt-1 block text-xs font-normal text-black/60">Aucun pays disponible : créez-les dans Catalogue, section Pays.</span>}
           </label>
-          {!editing && (
-            <label className="text-sm font-medium">Vendu
-              <SearchSelect name="sale_unit" defaultValue="piece" aria-label="Mode de vente" className="mt-1" options={[{ value: "piece", label: "À la pièce" }, { value: "kg", label: "Au kilo" }, { value: "l", label: "Au litre" }]} />
-            </label>
-          )}
+          <label className="text-sm font-medium">Vendu
+            <SearchSelect name="sale_unit" defaultValue={product?.sale_unit ?? "piece"} aria-label="Mode de vente" className="mt-1" options={[{ value: "piece", label: "À la pièce" }, { value: "kg", label: "Au kilo" }, { value: "l", label: "Au litre" }]} />
+            {editing && <span className="mt-1 block text-xs font-normal text-black/60">Le prix est celui d&apos;une unité de vente : pensez à le corriger si vous changez de mode (ex. prix au kilo vs prix à la pièce).</span>}
+          </label>
           <label className="text-sm font-medium">Prix (€)<input name="price" inputMode="decimal" defaultValue={product ? centsToInput(product.price_minor) : ""} required placeholder="Ex. 12,50" className={field} /></label>
           <label className="text-sm font-medium">Ancien prix barré (promotion)<input name="compare" inputMode="decimal" defaultValue={product?.compare_at_price_minor ? centsToInput(product.compare_at_price_minor) : ""} placeholder="Vide = pas de promo" className={field} /></label>
           {!editing && (
