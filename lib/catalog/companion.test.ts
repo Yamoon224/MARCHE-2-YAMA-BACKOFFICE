@@ -4,7 +4,7 @@ import { companionIdentity, companionUnits, findCompanion } from "./companion";
 describe("companion", () => {
   it("propose les autres modes de vente", () => {
     expect(companionUnits("kg")).toEqual(["piece", "l"]);
-    expect(companionUnits("piece")).toEqual(["kg", "l"]);
+    expect(companionUnits("piece")).toEqual(["kg", "g", "l"]);
   });
 
   it("dérive la référence et l'adresse du produit principal", () => {

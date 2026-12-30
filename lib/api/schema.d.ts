@@ -1816,7 +1816,7 @@ export interface components {
             /** @description Nom du rayon (créé s’il n’existe pas) */
             category?: string | null;
             /** @enum {string|null} */
-            sale_unit?: "piece" | "kg" | "l" | null;
+            sale_unit?: "piece" | "kg" | "g" | "l" | null;
             is_weight_variable?: boolean | null;
             price_minor?: number | null;
             compare_at_price_minor?: number | null;
@@ -1917,7 +1917,7 @@ export interface components {
             /** @description Formats disponibles (fiche produit uniquement), cette fiche comprise */
             variants?: components["schemas"]["ProductVariant"][];
             /** @enum {string} */
-            sale_unit: "piece" | "kg" | "l";
+            sale_unit: "piece" | "kg" | "g" | "l";
             is_weight_variable?: boolean;
             /** @description Prix en centimes (EUR) */
             price_minor: number;
@@ -1964,7 +1964,7 @@ export interface components {
             product_id: number;
             name: string;
             /** @enum {string} */
-            sale_unit: "piece" | "kg" | "l";
+            sale_unit: "piece" | "kg" | "g" | "l";
             unit_price_minor: number;
             /** @description Unité de base : pièces, grammes ou millilitres */
             quantity: number;
@@ -2109,7 +2109,7 @@ export interface components {
             id: number;
             name: string;
             /** @enum {string} */
-            sale_unit: "piece" | "kg" | "l";
+            sale_unit: "piece" | "kg" | "g" | "l";
             /** @description Pièces, grammes ou millilitres */
             ordered_quantity: number;
             /** @description Plafond servable (commandé + marge de pesée) */

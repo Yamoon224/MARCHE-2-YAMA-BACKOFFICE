@@ -39,3 +39,9 @@ export function safeNext(next: string | null | undefined, fallback = "/orders"):
   if (!next || !next.startsWith("/") || next.startsWith("//") || next.includes("\\") || /[\r\n]/.test(next)) return fallback;
   return next;
 }
+
+/** Prix d'un produit selon son mode de vente. Au gramme : enregistré au kilo, affiché par gramme. */
+export function formatProductPrice(cents: number, saleUnit: string): string {
+  if (saleUnit !== "g") return formatMoney(cents);
+  return `${new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR", maximumFractionDigits: 5 }).format(cents / 100000)} / g`;
+}

@@ -119,7 +119,7 @@ export function OrderDetails({ order }: { order: OrderDetail }) {
           <ul className="divide-y divide-black/10 text-sm">
             {(order.lines ?? []).map((line) => (
               <li key={line.id} className="flex justify-between gap-3 py-2">
-                <span>{line.name} <span className="text-black/50">× {line.quantity}{line.sale_unit && line.sale_unit !== "piece" ? ` ${line.sale_unit === "kg" ? "g" : "ml"}` : ""}</span></span>
+                <span>{line.name} <span className="text-black/50">× {line.quantity}{line.sale_unit && line.sale_unit !== "piece" ? ` ${line.sale_unit === "l" ? "ml" : "g"}` : ""}</span></span>
                 <span>{formatMoney(line.line_total_minor)}</span>
               </li>
             ))}

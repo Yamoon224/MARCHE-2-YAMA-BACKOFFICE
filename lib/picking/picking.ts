@@ -1,4 +1,4 @@
-export type SaleUnit = "piece" | "kg" | "l";
+export type SaleUnit = "piece" | "kg" | "g" | "l";
 
 export type PickLine = {
   id: number;
@@ -22,13 +22,13 @@ export const LINE_STATUS_LABEL: Record<PickLine["status"], string> = {
 
 /** Unité de saisie : pièces, grammes ou millilitres (les quantités sont des entiers dans l'unité de base). */
 export function unitSuffix(unit: SaleUnit): string {
-  return unit === "piece" ? "pièce(s)" : unit === "kg" ? "g" : "ml";
+  return unit === "piece" ? "pièce(s)" : unit === "l" ? "ml" : "g";
 }
 
 export function formatQuantity(unit: SaleUnit, quantity: number): string {
   if (unit === "piece") return `${quantity} pièce${quantity > 1 ? "s" : ""}`;
 
-  const [small, big] = unit === "kg" ? ["g", "kg"] : ["ml", "l"];
+  const [small, big] = unit === "l" ? ["ml", "l"] : ["g", "kg"];
   return quantity < 1000 ? `${quantity} ${small}` : `${(quantity / 1000).toLocaleString("fr-FR")} ${big}`;
 }
 

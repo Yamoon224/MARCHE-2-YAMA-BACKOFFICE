@@ -14,7 +14,7 @@ type Row = { key: number; productId: string; quantity: string; optional: boolean
 type Country = components["schemas"]["Country"];
 type Step = { key: number; title: string; text: string; minutes: string };
 
-const UNIT: Record<string, string> = { piece: "pièces", kg: "grammes", l: "millilitres" };
+const UNIT: Record<string, string> = { piece: "pièces", kg: "grammes", g: "grammes", l: "millilitres" };
 let nextKey = 1;
 
 function IngredientRows({ rows, setRows, products }: { rows: Row[]; setRows: (r: Row[]) => void; products: Product[] }) {

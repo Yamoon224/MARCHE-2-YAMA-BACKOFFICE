@@ -103,11 +103,14 @@ export function ProductFormModal({ product: initial, categories, countries, onCl
     setPriceUnit(next);
   }
 
-  /** Change le mode de vente : le prix saisi est gardé tel quel et s'applique à la nouvelle unité. */
+  /** Change le mode de vente : le prix saisi est gardé tel quel, sauf entre kilo et gramme où il est converti. */
   function switchSaleUnit(next: SaleUnit) {
     const unit = defaultPriceUnit(next);
-    const price = parsePrice(priceText, priceUnit);
-    const compare = parsePrice(compareText, priceUnit);
+    const weights = ["kg", "g"];
+    const samePrice = weights.includes(saleUnit) && weights.includes(next);
+    // Entre kilo et gramme, on relit le prix dans l'ancienne unité ; sinon dans la nouvelle (le nombre ne change pas).
+    const price = parsePrice(priceText, samePrice ? priceUnit : unit);
+    const compare = parsePrice(compareText, samePrice ? priceUnit : unit);
     setSaleUnit(next);
     if (companionUnit === next) {
       const other = companionUnits(next)[0];
@@ -174,7 +177,7 @@ export function ProductFormModal({ product: initial, categories, countries, onCl
 
     if (str(data, "name") === "") return setError("Le nom du produit est obligatoire.");
     if (price === null || (compare === null && compareText.trim() !== "")) {
-      return setError(priceUnit === "g" || priceUnit === "ml" ? "Les prix doivent être des montants en euros, 4 décimales au plus (ex. 0,0199)." : "Les prix doivent être des montants en euros (ex. 12,50).");
+      return setError(priceUnit === "g" || priceUnit === "ml" ? "Les prix doivent être des montants en euros, 5 décimales au plus (ex. 0,0199)." : "Les prix doivent être des montants en euros (ex. 12,50).");
     }
 
     const companionCents = companionOn ? parsePrice(companionPrice, companionPriceUnit) : null;
@@ -341,7 +344,7 @@ export function ProductFormModal({ product: initial, categories, countries, onCl
             {countries.length === 0 && <span className="mt-1 block text-xs font-normal text-black/60">Aucun pays disponible : créez-les dans Catalogue, section Pays.</span>}
           </label>
           <label className="text-sm font-medium">Vendu
-            <SearchSelect name="sale_unit" value={saleUnit} onChange={(v) => switchSaleUnit(v as SaleUnit)} aria-label="Mode de vente" className="mt-1" options={[{ value: "piece", label: "À la pièce" }, { value: "kg", label: "Au kilo" }, { value: "l", label: "Au litre" }]} />
+            <SearchSelect name="sale_unit" value={saleUnit} onChange={(v) => switchSaleUnit(v as SaleUnit)} aria-label="Mode de vente" className="mt-1" options={[{ value: "piece", label: "À la pièce" }, { value: "kg", label: "Au kilo" }, { value: "g", label: "Au gramme" }, { value: "l", label: "Au litre" }]} />
             {editing && <span className="mt-1 block text-xs font-normal text-black/60">Le prix est celui d&apos;une unité de vente : pensez à le corriger si vous changez de mode (ex. prix au kilo vs prix à la pièce).</span>}
           </label>
           <div className="text-sm font-medium">Prix de vente
@@ -349,9 +352,10 @@ export function ProductFormModal({ product: initial, categories, countries, onCl
               <input name="price" aria-label="Prix" inputMode="decimal" value={priceText} onChange={(e) => setPriceText(e.target.value)} required placeholder={priceUnit === "g" || priceUnit === "ml" ? "Ex. 0,0199" : "Ex. 12,50"} className={`${field} !mt-0 min-w-0 flex-1`} />
               <SearchSelect aria-label="Unité du prix" value={priceUnit} onChange={(v) => switchPriceUnit(v as PriceUnit)} options={priceUnitsFor(saleUnit)} className="w-44 shrink-0" />
             </div>
-            {(priceUnit === "g" || priceUnit === "ml") && (
+            {saleUnit === "g" && <span className="mt-1 block text-xs font-normal text-black/60">La boutique affiche ce produit au gramme.</span>}
+            {saleUnit !== "g" && (priceUnit === "g" || priceUnit === "ml") && (
               <span className="mt-1 block text-xs font-normal text-black/60">
-                Enregistré à {formatPrice(parsePrice(priceText, priceUnit) ?? 0, saleUnit === "kg" ? "kg" : "l")} € le {saleUnit === "kg" ? "kilo" : "litre"} (prix affiché sur la vitrine).
+                Enregistré à {formatPrice(parsePrice(priceText, priceUnit) ?? 0, saleUnit === "kg" ? "kg" : "l")} € le {saleUnit === "kg" ? "kilo" : "litre"} (prix affiché sur la vitrine).{saleUnit === "kg" && " Pour l'afficher au gramme, choisissez « Au gramme » dans « Vendu »."}
               </span>
             )}
           </div>

@@ -4,7 +4,7 @@ export const MAX_IMAGES = 10;
 export const MAX_IMAGE_BYTES = 4 * 1024 * 1024;
 export const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
-export const SALE_UNIT_LABEL: Record<string, string> = { piece: "À la pièce", kg: "Au kilo", l: "Au litre" };
+export const SALE_UNIT_LABEL: Record<string, string> = { piece: "À la pièce", kg: "Au kilo", g: "Au gramme", l: "Au litre" };
 
 export const PER_PAGE_OPTIONS = [15, 30, 60, 120] as const;
 

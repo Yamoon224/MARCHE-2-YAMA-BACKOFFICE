@@ -10,7 +10,7 @@ import { useRouter } from "next/navigation";
 import { browserApi } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
 import { PER_PAGE_OPTIONS, productState, SALE_UNIT_LABEL, STATE_LABEL, type ProductState, type TrashedFilter } from "@/lib/catalog/products";
-import { extractApiError, formatMoney } from "@/lib/format";
+import { extractApiError, formatProductPrice } from "@/lib/format";
 import { ProductImportModal } from "./ProductImportModal";
 import { ProductFormModal, type Product } from "./ProductFormModal";
 import { danger, Feedback, field, primary, useAction } from "./shared";
@@ -152,8 +152,8 @@ export function ProductsAdmin({ products, categories, countries, query, trashed,
                   <p className="line-clamp-2 text-sm font-semibold">{p.name}</p>
                   <p className="text-xs text-black/50">{p.sku} · {categoryName(p.category_id)}</p>
                   <p className="flex items-center gap-2 text-sm">
-                    {p.compare_at_price_minor ? <s className="text-black/50">{formatMoney(p.compare_at_price_minor)}</s> : null}
-                    <b>{formatMoney(p.price_minor)}</b>
+                    {p.compare_at_price_minor ? <s className="text-black/50">{formatProductPrice(p.compare_at_price_minor, p.sale_unit)}</s> : null}
+                    <b>{formatProductPrice(p.price_minor, p.sale_unit)}</b>
                   </p>
                   <p className="flex flex-wrap gap-1">
                     <StateBadge product={p} />
@@ -189,7 +189,7 @@ export function ProductsAdmin({ products, categories, countries, query, trashed,
                 p.name,
                 p.sku,
                 categoryName(p.category_id),
-                { value: p.price_minor, text: formatMoney(p.price_minor), node: <b>{formatMoney(p.price_minor)}</b> },
+                { value: p.price_minor, text: formatProductPrice(p.price_minor, p.sale_unit), node: <b>{formatProductPrice(p.price_minor, p.sale_unit)}</b> },
                 p.images?.length ?? 0,
                 { value: STATE_LABEL[productState(p)], node: <StateBadge product={p} /> },
                 { value: null, node: actions(p) },
@@ -280,8 +280,8 @@ function ProductDetails({ product, categoryName, onClose, onEdit, onDelete, onRe
     ["Code-barres", product.barcode ?? "-"],
     ["Rayon", categoryName],
     ["Vente", SALE_UNIT_LABEL[product.sale_unit] ?? product.sale_unit],
-    ["Prix TTC", formatMoney(product.price_minor)],
-    ["Ancien prix", product.compare_at_price_minor ? formatMoney(product.compare_at_price_minor) : "-"],
+    ["Prix TTC", formatProductPrice(product.price_minor, product.sale_unit)],
+    ["Ancien prix", product.compare_at_price_minor ? formatProductPrice(product.compare_at_price_minor, product.sale_unit) : "-"],
     ["TVA", product.vat_rate_bp != null ? `${(product.vat_rate_bp / 100).toLocaleString("fr-FR")} %` : "-"],
     ["Périssable", product.perishable ? "Oui" : "Non"],
     ["Stock géré", product.track_stock ? "Oui" : "Non"],

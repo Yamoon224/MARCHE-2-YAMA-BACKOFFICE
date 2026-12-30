@@ -175,7 +175,7 @@ function SubstitutePicker({ line, busy, onChoose }: { line: PickLine; busy: bool
     try {
       const { data } = await browserApi().GET("/api/v1/products", { params: { query: { q: query.trim() } } });
       // Même unité de vente que l'article d'origine : c'est la règle du serveur.
-      setResults(((data?.data ?? []) as Candidate[]).filter((p) => p.sale_unit === line.sale_unit));
+      setResults(((data?.data ?? []) as Candidate[]).filter((p) => unitSuffix(p.sale_unit as typeof line.sale_unit) === unitSuffix(line.sale_unit)));
     } catch {
       setError("Recherche indisponible.");
     }

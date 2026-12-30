@@ -16,7 +16,7 @@ export type ImportRow = {
   barcode?: string;
   description?: string;
   category?: string;
-  sale_unit?: "piece" | "kg" | "l";
+  sale_unit?: "piece" | "kg" | "g" | "l";
   is_weight_variable?: boolean;
   price_minor?: number;
   compare_at_price_minor?: number;
