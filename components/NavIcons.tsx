@@ -22,6 +22,12 @@ const PATHS: Record<string, ReactNode> = {
       <path d="M12 8v4M12 16h.01" />
     </>
   ),
+  "/event-requests": (
+    <>
+      <rect x="3" y="4" width="18" height="18" rx="2" />
+      <path d="M16 2v4M8 2v4M3 10h18" />
+    </>
+  ),
   "/dispatch": <path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6" />,
   "/my-route": (
     <>

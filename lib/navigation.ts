@@ -20,6 +20,7 @@ const GROUP_OF: Record<string, string> = {
   "/catalog": "Produits",
   "/banners": "Produits",
   "/claims": "Clients",
+  "/event-requests": "Clients",
   "/cash-handover": "Finances",
   "/accounting": "Finances",
 };

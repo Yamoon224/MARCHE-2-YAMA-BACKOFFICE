@@ -21,6 +21,7 @@ const ALLOWED_PREFIXES = [
   "api/v1/promotions",
   "api/v1/audit",
   "api/v1/reports",
+  "api/v1/event-requests",
 ];
 
 const FORWARDED_REQUEST_HEADERS = ["content-type", "accept", "idempotency-key"];

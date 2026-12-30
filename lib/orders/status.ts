@@ -137,6 +137,7 @@ export function navFor(role: string): NavItem[] {
   if (["admin", "order_operator", "picker"].includes(role)) items.push({ href: "/preparation", label: "Préparation" });
   if (["admin", "stock_keeper", "picker", "buyer"].includes(role)) items.push({ href: "/stock", label: "Stock" });
   if (["admin", "support"].includes(role)) items.push({ href: "/claims", label: "Réclamations" });
+  if (["admin", "support", "order_operator"].includes(role)) items.push({ href: "/event-requests", label: "Demandes d'événement" });
   if (["admin", "order_operator"].includes(role)) items.push({ href: "/dispatch", label: "Régulation" });
   if (role === "courier") items.push({ href: "/my-route", label: "Ma tournée" });
   if (["admin", "order_operator"].includes(role)) items.push({ href: "/delivery", label: "Zones et créneaux" });
