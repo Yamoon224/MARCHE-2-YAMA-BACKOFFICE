@@ -903,6 +903,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/event-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Demandes d'événement (personnel) */
+        get: operations["4fac0c313b7c6e2091d61b39e80aede0"];
+        put?: never;
+        /** Demander à être rappelé pour le menu d'un événement */
+        post: operations["0867c144327dc0697b6d6e29df6e984f"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/event-requests/{eventRequest}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Changer le statut d'une demande */
+        patch: operations["eecb3b199c474fd2be1fdcb5a0f0055b"];
+        trace?: never;
+    };
     "/api/v1/fulfillment/pick-lists": {
         parameters: {
             query?: never;
@@ -2104,6 +2139,21 @@ export interface components {
             fee_minor: number;
             free_above_minor?: number | null;
             min_order_minor: number;
+        };
+        EventRequest: {
+            id: number;
+            name: string;
+            phone: string;
+            /** @enum {string} */
+            event_type: "tabaski" | "ramadan" | "bapteme" | "mariage" | "anniversaire" | "autre";
+            /** Format: date */
+            event_date: string;
+            guests: number;
+            budget_eur?: number | null;
+            details?: string | null;
+            /** @enum {string} */
+            status: "new" | "called" | "closed";
+            created_at: string;
         };
         PickLine: {
             id: number;
@@ -4647,6 +4697,109 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    "4fac0c313b7c6e2091d61b39e80aede0": {
+        parameters: {
+            query?: {
+                status?: "new" | "called" | "closed";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Demandes */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["EventRequest"][];
+                    };
+                };
+            };
+        };
+    };
+    "0867c144327dc0697b6d6e29df6e984f": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name: string;
+                    phone: string;
+                    /** @enum {string} */
+                    event_type: "tabaski" | "ramadan" | "bapteme" | "mariage" | "anniversaire" | "autre";
+                    /** Format: date */
+                    event_date: string;
+                    guests: number;
+                    budget_eur?: number | null;
+                    details?: string | null;
+                    /** @description Champ piège, à laisser vide */
+                    website?: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description Demande enregistrée */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Saisie invalide */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Trop de demandes */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    eecb3b199c474fd2be1fdcb5a0f0055b: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                eventRequest: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    status: "new" | "called" | "closed";
+                };
+            };
+        };
+        responses: {
+            /** @description Demande mise à jour */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["EventRequest"];
+                    };
+                };
             };
         };
     };
