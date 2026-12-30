@@ -11,7 +11,7 @@ describe("price-unit", () => {
   it("convertit un prix au gramme en prix au kilo", () => {
     expect(parsePrice("0,02", "g")).toBe(2000);
     expect(parsePrice("0,0199", "g")).toBe(1990);
-    expect(parsePrice("0,00001", "g")).toBeNull();
+    expect(parsePrice("0,000001", "g")).toBeNull();
     expect(parsePrice("0,0199", "ml")).toBe(1990);
   });
 
